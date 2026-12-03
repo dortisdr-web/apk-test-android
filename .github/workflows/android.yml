@@ -21,13 +21,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Create simple Android project
+      - name: Build simple Android project
         run: |
           mkdir -p app/src/main/java/com/example/apktest
-          mkdir -p app/src/main
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -72,12 +68,8 @@ jobs:
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application
-                  android:theme="@android:style/Theme.Material.Light"
-                  android:label="APK Test">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
+              <application android:theme="@android:style/Theme.Material.Light" android:label="APK Test">
+                  <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
@@ -93,26 +85,22 @@ jobs:
           import android.os.Bundle;
           import android.widget.TextView;
           public class MainActivity extends Activity {
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  TextView text = new TextView(this);
-                  text.setText("APK TEST BERHASIL TERPASANG");
-                  text.setTextSize(22);
-                  text.setPadding(30, 100, 30, 30);
-                  setContentView(text);
+              public void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  TextView t = new TextView(this);
+                  t.setText("APK TEST BERHASIL TERPASANG");
+                  t.setTextSize(22);
+                  setContentView(t);
               }
           }
           EOF
 
       - name: Build APK
         run: |
-          gradle --version
-          gradle assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: APK-TEST
           path: app/build/outputs/apk/debug/app-debug.apk
-          
